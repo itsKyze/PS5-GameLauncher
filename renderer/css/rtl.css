@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* Copyright (c) 2026 Kyze — https://github.com/itsKyze/PS5-GameLauncher */
+
+/* Right-to-left languages (Arabic). i18n.js sets dir="rtl" on <html>, and
+   flex rows, text alignment and start/end spacing follow the direction by
+   themselves. This file covers what the direction attribute does not: the
+   few places pinned to a side, and the numbers that stay left to right. */
+
+html[dir="rtl"] {
+  /* SST has no Arabic, so the fallback that Windows has (Segoe UI, then
+     Noto Naskh) draws the letters; the Latin stack still comes first. */
+  --font: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI",
+    "Noto Naskh Arabic", "Traditional Arabic", "Microsoft YaHei UI",
+    system-ui, sans-serif;
+}
+
+/* Times, sizes and percentages read left to right, and a clock face has to
+   keep its colon on the right side of the digits. */
+html[dir="rtl"] .tb-clock,
+html[dir="rtl"] .qm-clock,
+html[dir="rtl"] .time,
+html[dir="rtl"] .num,
+html[dir="rtl"] .progress-value,
+html[dir="rtl"] input[type="number"],
+html[dir="rtl"] .osk-input {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Icons that point somewhere ("›", "Play", arrows) are drawn pointing right;
+   the direction flip does not turn a glyph around. */
+html[dir="rtl"] .chevron,
+html[dir="rtl"] .arrow,
+html[dir="rtl"] .si-chevron {
+  transform: scaleX(-1);
+}
+
+/* The carousel is moved with translateX; in RTL the row starts at the right
+   edge, so the same offset would slide it off the wrong side. */
+html[dir="rtl"] .carousel {
+  direction: rtl;
+}
+
+/* Text that is a file path, a URL, a key or a version stays left to right. */
+html[dir="rtl"] .mono,
+html[dir="rtl"] .path,
+html[dir="rtl"] code {
+  direction: ltr;
+  unicode-bidi: embed;
+  text-align: right;
+}
