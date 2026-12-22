@@ -14,7 +14,7 @@ Built with Rust ([Tauri](https://tauri.app) on Windows' WebView2) and plain HTML
 
 **[Interactive Website & 1440p60 Demo →](https://ps5-launcher.zyron.site/)**
 
-https://github.com/user-attachments/assets/9f98dc72-2b6c-49bd-bf85-228bae20e089
+[![Watch the Demo](docs/screenshots/home.png)](https://ps5-launcher.zyron.site/media/launcher-demo.mp4)
 
 ![Home screen](docs/screenshots/home.png)
 
