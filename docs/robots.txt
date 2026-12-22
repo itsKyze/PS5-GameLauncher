@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://itskyze.github.io/PS5-GameLauncher/sitemap.xml
+Sitemap: https://ps5-launcher.zyron.site/sitemap.xml

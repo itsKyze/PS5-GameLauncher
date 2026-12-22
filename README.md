@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078d4?style=flat-square)](#download)
 [![Built with](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%202-f74c00?style=flat-square)](https://tauri.app)
-[![Website](https://img.shields.io/badge/website-live-success?style=flat-square)](https://itskyze.github.io/PS5-GameLauncher/)
+[![Website](https://img.shields.io/badge/website-live-success?style=flat-square)](https://ps5-launcher.zyron.site/)
 
 A controller-first game launcher for Windows with a PS5-style interface: the welcome screen, the home carousel, the quick menu, the in-game overlay and the settings pages all look and move like the console's. It finds your Steam, Epic, Xbox, Ubisoft and shortcut-folder games, fetches their artwork, and starts them full screen.
 
@@ -12,7 +12,7 @@ Built with Rust ([Tauri](https://tauri.app) on Windows' WebView2) and plain HTML
 
 > Not affiliated with or endorsed by Sony Interactive Entertainment. "PlayStation" and "PS5" are trademarks of Sony Interactive Entertainment Inc. Game artwork belongs to its respective owners.
 
-**[Interactive Website & 1440p60 Demo →](https://itskyze.github.io/PS5-GameLauncher/)**
+**[Interactive Website & 1440p60 Demo →](https://ps5-launcher.zyron.site/)**
 
 https://github.com/user-attachments/assets/9f98dc72-2b6c-49bd-bf85-228bae20e089
 
