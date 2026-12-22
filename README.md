@@ -1,8 +1,14 @@
 # PS5 Game Launcher
 
+[![Release](https://img.shields.io/github/v/release/itsKyze/PS5-GameLauncher?style=flat-square&color=0070ff)](https://github.com/itsKyze/PS5-GameLauncher/releases/latest)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078d4?style=flat-square)](#download)
+[![Built with](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%202-f74c00?style=flat-square)](https://tauri.app)
+[![Website](https://img.shields.io/badge/website-live-success?style=flat-square)](https://itskyze.github.io/PS5-GameLauncher/)
+
 A controller-first game launcher for Windows with a PS5-style interface: the welcome screen, the home carousel, the quick menu, the in-game overlay and the settings pages all look and move like the console's. It finds your Steam, Epic, Xbox, Ubisoft and shortcut-folder games, fetches their artwork, and starts them full screen.
 
-Built with Rust ([Tauri](https://tauri.app) on Windows' WebView2) and plain HTML, CSS and JavaScript (no framework, no build step), plus a small native helper for the Windows features a browser can't reach. Since 1.3.0 it uses about half the memory of the earlier Electron builds.
+Built with Rust ([Tauri](https://tauri.app) on Windows' WebView2) and plain HTML, CSS and JavaScript (no framework, no build step), plus a small native helper for the Windows features a browser can't reach — using about half the memory of Electron-based launchers.
 
 > Not affiliated with or endorsed by Sony Interactive Entertainment. "PlayStation" and "PS5" are trademarks of Sony Interactive Entertainment Inc. Game artwork belongs to its respective owners.
 
@@ -250,6 +256,25 @@ Interface text is written in English in the code and looked up by its English wo
 ## Contributing
 
 Pull requests are accepted for **bug fixes only** — no UI changes, visual tweaks, or new UI features. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["Renderer (HTML / CSS / JS)"] <--> Core["Tauri 2 Core (Rust)"]
+  Core <--> Helper["Native Helper (syshelper.exe)"]
+  Core <--> Stores["Steam / Epic / Xbox / Ubisoft / Shortcuts"]
+  Core <--> Art["Steam CDN & SteamGridDB"]
+  Core <--> Discord["Discord IPC / Voice & DMs"]
+  Helper <--> Win["Windows (Audio, DDC/CI, Bluetooth, Overlay)"]
+```
+
+## Documentation & Links
+
+- [Changelog](CHANGELOG.md) — release history starting from `v1.0.0`
+- [Security Policy](SECURITY.md) — how to report vulnerabilities
+- [Contributing Guide](CONTRIBUTING.md) — PR policy and guidelines
+- **Maintainer**: **kyze** — [Website](https://kyze.zyron.site) · [GitHub](https://github.com/itsKyze) · [X](https://x.com/kyzedevs) · [TikTok](https://www.tiktok.com/@itskyzedev)
 
 ## License
 

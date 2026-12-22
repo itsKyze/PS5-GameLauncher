@@ -81,7 +81,14 @@ pub fn map_folders_and_load<R: tauri::Runtime>(app: &AppHandle, win: &tauri::Web
 }
 
 fn folders(app: &AppHandle) -> Vec<(&'static str, PathBuf)> {
-    FOLDERS.iter().filter_map(|(root, host)| root_dir(app, root).map(|p| (*host, p))).collect()
+    FOLDERS
+        .iter()
+        .filter_map(|(root, host)| {
+            let p = root_dir(app, root)?;
+            let _ = std::fs::create_dir_all(&p);
+            Some((*host, p))
+        })
+        .collect()
 }
 
 /// Again when the capture folder changes.

@@ -87,12 +87,3 @@ fn copy_dir(from: &Path, to: &Path) {
         }
     }
 }
-
-/// Copy a file, or a folder with everything in it.
-pub fn copy_dir_or_file(from: &Path, to: &Path) {
-    if from.is_dir() {
-        copy_dir(from, to);
-    } else {
-        let _ = fs::copy(from, to);
-    }
-}
