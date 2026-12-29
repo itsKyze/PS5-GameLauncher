@@ -2,6 +2,16 @@
 
 All notable changes to **PS5 Game Launcher** are documented in this file.
 
+## [1.0.1] - 2026-12-29
+
+### Changed
+- Redesigned the custom titlebar (`#drag-strip`) to be fully transparent and integrated with the wallpaper, adding the launcher icon on the left, a subtle `KYZE` label, and clean vertical spacing (`28px`) above the focused `Games` tab.
+- Enabled game descriptions (`.hub-desc`) below the game logo on the home hub with adjusted vertical alignment and matching entrance animation.
+
+### Fixed
+- Prevented the `Starting...` cover overlay from staying forced always-on-top (`set_topmost` / `move_top`), allowing game splash and shader-loading windows to display in front properly.
+- Fixed a `TypeError` crash in `ExploreHub.buildNews` when a news entry is missing `notes` or `sections`.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

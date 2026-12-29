@@ -724,12 +724,9 @@ pub fn set_cover(app: &AppHandle, on: bool) {
         return;
     }
     if on {
-        if !winapi::is_visible(h) || winapi::is_iconic(h) {
-            return;
-        }
-        l.games.cover_on.store(true, Ordering::SeqCst);
-        winapi::set_topmost(h, true);
-        winapi::move_top(h);
+        // Never force the launcher always-on-top over a launching game window.
+        // Let the game take the foreground immediately so its splash/loading shows cleanly.
+        return;
     } else {
         l.games.cover_on.store(false, Ordering::SeqCst);
         winapi::set_topmost(h, false);

@@ -549,13 +549,16 @@ export class ExploreHub {
     const waiting =
       s && ["available", "downloading", "ready"].includes(s.status);
     const entry = latestNotes(v);
-    const items = entry
-      ? (
-          entry.notes.summary ||
-          (entry.notes.sections[0] && entry.notes.sections[0].items) ||
-          []
-        ).slice(0, 3)
-      : [];
+    const items =
+      entry && entry.notes
+        ? (
+            entry.notes.summary ||
+            (entry.notes.sections &&
+              entry.notes.sections[0] &&
+              entry.notes.sections[0].items) ||
+            []
+          ).slice(0, 3)
+        : [];
     const listHtml = items.length
       ? `<span class="ex-news-list">${items
           .map(

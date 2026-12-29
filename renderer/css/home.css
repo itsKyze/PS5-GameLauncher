@@ -1083,11 +1083,17 @@ html.font-sst .tb-tab:not(.active) .tb-tab-name:not(.sel) {
 /* newly selected game's logo and buttons rise into place.              */
 /* ------------------------------------------------------------------ */
 .home-view .hub-desc {
+  display: -webkit-box;
+  margin-top: 2.2rem;
+  max-width: 72rem;
+}
+
+.home-view .hub-desc:empty {
   display: none;
 }
 
 .home-view .hub-logo-wrap {
-  margin-top: 18rem;
+  margin-top: 10rem;
 }
 
 .home-view:not(.scrolled):not(.hub-deep) .hub-cards {
@@ -1109,6 +1115,7 @@ html.font-sst .tb-tab:not(.active) .tb-tab-name:not(.sel) {
    for it in the dump): 0.395 s after the move, rising 2.8 rem over 0.32 s with
    a quadratic ease-out (the best fit; the old ones vanish at once). */
 .home-view .hub-main.enter .hub-logo-wrap,
+.home-view .hub-main.enter .hub-desc,
 .home-view .hub-main.enter .hub-actions,
 .home-view .hub-main.enter .np-progress {
   animation: hubRise calc(0.32s * var(--spd))

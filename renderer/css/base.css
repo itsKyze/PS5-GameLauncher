@@ -574,23 +574,65 @@ html.windowed {
   height: 34px;
   -webkit-app-region: drag;
   display: none;
+  align-items: center;
   z-index: 9999;
-  background: #05070d;
-  color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
   font-size: 12px;
-  line-height: 34px;
   padding-left: 14px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.ds-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ds-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.ds-title {
+  font-weight: 600;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.01em;
+}
+
+.ds-badge {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.45);
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  line-height: 1;
 }
 
 html.windowed #drag-strip {
-  display: block;
+  display: flex;
 }
 
 html.windowed #app,
-html.windowed .overlay,
 html.windowed .boot {
-  top: var(--chrome) !important;
+  top: 0 !important;
+}
+
+html.windowed #views,
+html.windowed .overlay {
+  top: 28px !important;
+}
+
+html.windowed #drag-strip {
+  height: 30px;
 }
 
 /* ------------------------------------------------------------------ */
