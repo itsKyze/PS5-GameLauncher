@@ -595,8 +595,7 @@ html.windowed {
 .ds-logo {
   width: 18px;
   height: 18px;
-  border-radius: 4px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .ds-title {
@@ -628,6 +627,10 @@ html.windowed .boot {
 
 html.windowed #views,
 html.windowed .overlay {
+  top: 0 !important;
+}
+
+html.windowed .home-view {
   top: 28px !important;
 }
 

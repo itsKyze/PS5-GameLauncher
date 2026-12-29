@@ -7,6 +7,63 @@
 // The text is English, translated like the rest of the interface (t()).
 
 export const NOTES = {
+  "1.0.1": {
+    from: "1.0.0",
+    summary: [
+      [
+        "Refreshed App & UI Icons",
+        "Transparent floating K mark inside the titlebar and rounded Squircle badge for desktop and taskbar.",
+      ],
+      [
+        "Transparent Integrated Titlebar",
+        "Seamless top drag bar with the launcher icon, subtle KYZE badge, and clean spacing above the navigation tabs.",
+      ],
+      [
+        "Home Hub & Launch Fixes",
+        "Enabled game descriptions under the logo, fixed Explore news crashes, and stopped the launch cover from blocking shader loaders.",
+      ],
+    ],
+    sections: [
+      {
+        id: "highlights",
+        icon: "sparkle",
+        title: "Highlights",
+        items: [
+          [
+            "Hybrid Transparent & Squircle Icons",
+            "Replaced the square-background icon with a transparent floating K mark for the UI, docs, and 32×32 icon, and a rounded Squircle badge with a subtle glass rim for the desktop, taskbar, and installer.",
+          ],
+          [
+            "Transparent Integrated Titlebar",
+            "Redesigned the top drag strip to blend seamlessly with the wallpaper, showing the launcher icon on the left, a subtle KYZE label, and clean spacing above the focused Games tab.",
+          ],
+          [
+            "Game Descriptions on Home Hub",
+            "Game descriptions now display directly beneath the logo with improved alignment and matching entrance animation.",
+          ],
+        ],
+      },
+      {
+        id: "fixes",
+        icon: "wrench",
+        title: "Fixes",
+        items: [
+          [
+            "What’s New & Explore News",
+            "Fixed a crash when opening What’s New or rendering Explore news cards, and added full release notes for 1.0.1.",
+          ],
+          [
+            "Cleaner Game Launching",
+            "Stopped the Starting… cover overlay from staying forced always-on-top so game splash and shader-loading windows appear in front.",
+          ],
+          [
+            "External Links in Settings › About",
+            "Fixed Community and Developer links (GitHub, Website, X, TikTok) so they open properly in your default browser.",
+          ],
+        ],
+      },
+    ],
+  },
   "1.0.0": {
     from: null,
     summary: [
@@ -51,7 +108,8 @@ export function notesFor(version) {
   return NOTES[version] || null;
 }
 
-export function latestNotes() {
+export function latestNotes(version) {
+  if (version && NOTES[version]) return { version, notes: NOTES[version] };
   const keys = Object.keys(NOTES);
-  return keys.length ? { version: keys[0], ...NOTES[keys[0]] } : null;
+  return keys.length ? { version: keys[0], notes: NOTES[keys[0]] } : null;
 }
