@@ -1,4 +1,4 @@
-/* PS5 Game Launcher — Modern Custom Installer UI (PS5 × PS3 XMB Theme) */
+/* PS5 Game Launcher — Setup UI (PS5 × PS3 XMB Theme) */
 :root {
   --bg: #07080b;
   --surface: rgba(15, 17, 23, 0.78);
@@ -87,7 +87,6 @@ input[type="text"] {
   justify-content: space-between;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(8, 10, 15, 0.45);
-  backdrop-filter: blur(18px);
 }
 
 .tb-brand {
@@ -163,7 +162,6 @@ input[type="text"] {
   padding: 24px 18px 18px;
   border-right: 1px solid rgba(255, 255, 255, 0.075);
   background: rgba(9, 11, 16, 0.56);
-  backdrop-filter: blur(18px);
   display: flex;
   flex-direction: column;
 }
@@ -328,7 +326,6 @@ input[type="text"] {
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--card);
-  backdrop-filter: blur(12px);
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -684,7 +681,6 @@ input:checked + .chk::after {
   display: grid;
   place-items: center;
   background: rgba(4, 5, 8, 0.72);
-  backdrop-filter: blur(10px);
 }
 
 .modal-backdrop[hidden] { display: none; }

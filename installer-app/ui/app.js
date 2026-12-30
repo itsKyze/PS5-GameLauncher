@@ -1,4 +1,4 @@
-// PS5 Game Launcher — Modern Custom Installer UI (browser preview + Rust/WebView2 IPC ready)
+// PS5 Game Launcher — Setup UI (browser preview + Rust/WebView2 IPC)
 (() => {
   const bridge = window.__PS5_INSTALLER__ || null;
   let step = 0;
@@ -26,6 +26,50 @@
   const logArrow = document.getElementById("log-arrow");
 
   if (bridge && modeLabel) modeLabel.textContent = "Native Rust Installer";
+
+  // Populate live system values injected by the Rust installer (window.__PS5_INIT__)
+  const initData = window.__PS5_INIT__ || null;
+  if (initData) {
+    if (initData.version) {
+      const vp = document.getElementById("ver-pill");
+      const dv = document.getElementById("done-ver");
+      if (vp) vp.textContent = `v${initData.version}`;
+      if (dv) dv.textContent = `v${initData.version}`;
+    }
+    if (initData.installDir) {
+      installPath.value = initData.installDir;
+    }
+    if (initData.extrasInstalled) {
+      for (const key of ["hidhide", "viiper", "obs", "ytdlp"]) {
+        const installed = Boolean(initData.extrasInstalled[key]);
+        const card = document.querySelector(`.extra-card[data-extra="${key}"]`);
+        const chk = document.getElementById(`extra-${key}`);
+        const badge = card ? card.querySelector(".extra-badge") : null;
+        if (card && chk && badge) {
+          card.classList.toggle("is-installed", installed);
+          chk.disabled = installed;
+          if (installed) {
+            chk.checked = false;
+            badge.textContent = "Installed";
+            badge.classList.add("badge-done");
+          } else if (badge.classList.contains("badge-done")) {
+            badge.classList.remove("badge-done");
+            badge.textContent = key === "hidhide" || key === "viiper" ? "Driver" : "Optional";
+          }
+        }
+      }
+    }
+  }
+
+  // Enable real frameless window dragging in WebView2
+  const dragBar = document.querySelector("[data-drag-region]");
+  if (dragBar && bridge && bridge.drag) {
+    dragBar.addEventListener("mousedown", (e) => {
+      if (e.button === 0 && !e.target.closest("button, a, input")) {
+        bridge.drag();
+      }
+    });
+  }
 
   function render() {
     pages.forEach((p, i) => p.classList.toggle("is-active", i === step));

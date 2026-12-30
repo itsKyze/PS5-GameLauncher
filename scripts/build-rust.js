@@ -182,11 +182,43 @@ const setupName = `PS5-Game-Launcher-Setup-${version}.exe`;
 const setup = path.join(out, setupName);
 fs.rmSync(setup, { force: true });
 fs.rmSync(path.join(out, 'latest.yml'), { force: true });
-const makensis = findMakensis();
-if (makensis) {
-  console.log(`\nMaking ${setupName} (${makensis}) ...`);
-  run(makensis, ['-V2', `-DVERSION=${version}`, `-DSTAGE=${stage}`, `-DOUT=${setup}`, path.join(tauri, 'installer', 'installer.nsi')]);
 
+// Build the Rust + WebView2 custom installer (embeds payload.zip + UI)
+const customInstallerDir = path.join(root, 'installer-app');
+let builtSetup = false;
+if (fs.existsSync(path.join(customInstallerDir, 'Cargo.toml')) && fs.existsSync(zip)) {
+  console.log(`\nBuilding custom WebView2 installer ${setupName} ...`);
+  try {
+    run('cargo', ['build', '--release'], {
+      cwd: customInstallerDir,
+      env: {
+        ...process.env,
+        PS5_PAYLOAD_ZIP: zip,
+        PS5_VERSION: version,
+      },
+    });
+    const builtExe = path.join(customInstallerDir, 'target', 'release', 'ps5-game-launcher-setup.exe');
+    if (fs.existsSync(builtExe)) {
+      fs.copyFileSync(builtExe, setup);
+      builtSetup = true;
+    }
+  } catch (e) {
+    console.warn(`\nCustom WebView2 installer build failed (${e.message}); falling back to NSIS.`);
+  }
+}
+
+if (!builtSetup) {
+  const makensis = findMakensis();
+  if (makensis) {
+    console.log(`\nMaking ${setupName} (${makensis}) ...`);
+    run(makensis, ['-V2', `-DVERSION=${version}`, `-DSTAGE=${stage}`, `-DOUT=${setup}`, path.join(tauri, 'installer', 'installer.nsi')]);
+    builtSetup = true;
+  } else {
+    console.error('Could not build setup: neither custom WebView2 installer nor NSIS succeeded.');
+  }
+}
+
+if (builtSetup && fs.existsSync(setup)) {
   // latest.yml, as electron-builder wrote it (the updaters read the sha512):
   // the setup first and at the top level (what the Electron version's updater
   // reads), then the zip.
@@ -198,8 +230,7 @@ if (makensis) {
   );
 } else {
   console.error(
-    "\nNo setup: NSIS's makensis.exe isn't on this PC (looked in Program Files, the registry, PATH and the build caches)." +
-      '\nInstall NSIS from https://nsis.sourceforge.io (its default folder is fine), or set MAKENSIS to a makensis.exe, then build again.' +
+    '\nNo setup: neither the custom WebView2 installer nor NSIS makensis.exe succeeded.' +
       "\nThere's no latest.yml either: a release needs the setup and latest.yml for the in-app updater."
   );
   process.exitCode = 1;

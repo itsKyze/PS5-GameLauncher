@@ -23,9 +23,10 @@ renderer/fonts/sst/
 # PS5 system icons, made by scripts/ps5-icons.js from a firmware dump (Sony) - local use only, never publish
 renderer/js/ps5icons.js
 
-# Tauri build output
+# Tauri / installer build output
 src-tauri/target/
 src-tauri/gen/
+installer-app/target/
 
 # PS5 system sounds and music, made by scripts/ps5-sounds.js from a firmware dump (Sony) - local use only, never publish
 renderer/sounds/ps5/

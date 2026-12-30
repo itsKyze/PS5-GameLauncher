@@ -1,0 +1,16 @@
+[package]
+name = "ps5-game-launcher-setup"
+version = "1.0.1"
+edition = "2021"
+description = "WebView2 Setup wizard for PS5 Game Launcher"
+
+[build-dependencies]
+tauri-winres = "0.3"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tao = "0.37"
+wry = "0.57"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+winreg = "0.56"
