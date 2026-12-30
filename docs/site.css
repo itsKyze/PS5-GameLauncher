@@ -342,31 +342,10 @@ code, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums;
   transform: translateY(-1px);
 }
 
-/* PS5 Travelling Focus Glint */
+/* PS5 Travelling Focus Glint — disabled per user preference */
 .ps-focus {
   position: relative;
   overflow: hidden;
-}
-
-.ps-focus::after {
-  content: '';
-  position: absolute;
-  inset: -40% auto -40% -65%;
-  width: 45%;
-  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.48) 50%, transparent 80%);
-  transform: skewX(-20deg);
-  pointer-events: none;
-  opacity: 0;
-}
-
-.ps-focus:hover::after {
-  opacity: 1;
-  animation: ps-glint 900ms var(--ease) forwards;
-}
-
-@keyframes ps-glint {
-  0% { left: -60%; }
-  100% { left: 135%; }
 }
 
 /* HERO: First Viewport */

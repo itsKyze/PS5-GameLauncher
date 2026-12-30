@@ -8,7 +8,7 @@
   <meta name="keywords" content="PS5 Game Launcher, PS5 launcher Windows, PlayStation 5 UI PC, controller game launcher, DualSense Windows launcher, Playnite alternative, Rust Tauri game launcher, HTPC game launcher, Steam Epic Xbox emulator launcher" />
   <meta name="author" content="kyze (itsKyze)" />
   <meta name="robots" content="index, follow" />
-  <meta name="google-site-verification" content="ZV9aaMTRRpxCfwJ1BeC98sOaU0YF7Rcsf2TcLciLD70" />
+  <meta name="google-site-verification" content="" />
   <link rel="canonical" href="https://ps5-launcher.zyron.site/" />
 
   <meta property="og:type" content="website" />
@@ -31,6 +31,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="site.css" />
+  <link rel="stylesheet" href="polish.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -40,7 +41,7 @@
     "description": "Controller-first PS5-style game launcher for Windows built in Rust and Tauri 2. Unifies Steam, Epic Games, Xbox/Game Pass, Ubisoft Connect, shortcuts, and 9 emulators with real PS5 animations, trophies, in-game Quick Menu overlay, and DualSense support.",
     "url": "https://ps5-launcher.zyron.site/",
     "downloadUrl": "https://github.com/itsKyze/PS5-GameLauncher/releases/latest",
-    "softwareVersion": "1.0.0",
+    "softwareVersion": "1.0.1",
     "operatingSystem": "Windows 10, Windows 11",
     "applicationCategory": "GameApplication",
     "isAccessibleForFree": true,
@@ -80,7 +81,7 @@
       <a class="brand" href="#top" aria-label="PS5 Game Launcher home">
         <img src="media/icon.png" alt="" width="28" height="28" class="brand-mark" />
         <span class="brand-name">PS5 Game Launcher</span>
-        <span class="version-pill" id="nav-version" title="Latest GitHub release">v1.0.0</span>
+        <span class="version-pill" id="nav-version" title="Latest GitHub release">v1.0.1</span>
       </a>
 
       <nav class="topnav" aria-label="Primary navigation">
@@ -93,7 +94,7 @@
 
       <div class="topbar-actions">
         <a class="star-pill" id="nav-star-btn" href="https://github.com/itsKyze/PS5-GameLauncher" target="_blank" rel="noopener noreferrer" aria-label="Star PS5 Game Launcher on GitHub">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
           <span class="star-label">Star on GitHub</span>
           <span class="star-count" data-star-count hidden></span>
         </a>
@@ -102,6 +103,7 @@
         </a>
       </div>
     </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="top">
@@ -124,7 +126,7 @@
               <span>Portable Zip</span>
             </a>
             <a class="btn btn-ghost btn-lg btn-star" id="hero-star-btn" href="https://github.com/itsKyze/PS5-GameLauncher" target="_blank" rel="noopener noreferrer">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
               <span>Star on GitHub</span>
               <span class="star-count" data-star-count hidden></span>
             </a>
@@ -404,7 +406,7 @@
               Every installer, portable archive, and auto-updater manifest (<code>latest.yml</code>) is published directly on GitHub. Both editions update themselves in-app under <strong>Settings › System › Software Update</strong>.
             </p>
             <div class="release-meta-line" id="release-meta-line">
-              <span class="mono" id="dl-version-tag">v1.0.0</span>
+              <span class="mono" id="dl-version-tag">v1.0.1</span>
               <span class="dot" aria-hidden="true"></span>
               <span id="dl-release-date">Latest GitHub Release</span>
               <span class="dot" data-download-sep hidden aria-hidden="true"></span>
@@ -422,7 +424,7 @@
               </div>
               <p class="dl-desc">Adds Start Menu &amp; desktop shortcuts, installs WebView2 if needed, and upgrades older installations in place.</p>
               <div class="dl-foot">
-                <span class="mono" id="dl-setup-file">PS5-Game-Launcher-Setup-1.0.0.exe</span>
+                <span class="mono" id="dl-setup-file">PS5-Game-Launcher-Setup-1.0.1.exe</span>
                 <span class="dl-size" id="dl-setup-size">GitHub Release</span>
               </div>
             </a>
@@ -434,7 +436,7 @@
               </div>
               <p class="dl-desc">Unzip anywhere and run <code>PS5 Game Launcher.exe</code>. Keeps your library and settings in <code>%APPDATA%\PS5 Game Launcher</code>.</p>
               <div class="dl-foot">
-                <span class="mono" id="dl-zip-file">PS5-Game-Launcher-1.0.0-win-x64.zip</span>
+                <span class="mono" id="dl-zip-file">PS5-Game-Launcher-1.0.1-win-x64.zip</span>
                 <span class="dl-size" id="dl-zip-size">GitHub Release</span>
               </div>
             </a>
@@ -449,7 +451,7 @@
             </div>
             <div class="star-callout-actions">
               <a class="btn btn-ghost btn-sm btn-star" href="https://github.com/itsKyze/PS5-GameLauncher" target="_blank" rel="noopener noreferrer">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
                 <span>Star on GitHub</span>
                 <span class="star-count" data-star-count hidden></span>
               </a>
@@ -482,12 +484,30 @@
 
       <div class="footer-right">
         <div class="footer-links">
-          <a href="https://github.com/itsKyze/PS5-GameLauncher" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/itsKyze/PS5-GameLauncher/releases" target="_blank" rel="noopener noreferrer">Releases</a>
-          <a href="https://github.com/itsKyze/PS5-GameLauncher/issues" target="_blank" rel="noopener noreferrer">Report a Bug</a>
-          <a href="https://kyze.zyron.site" target="_blank" rel="noopener noreferrer">Website</a>
-          <a href="https://x.com/kyzedevs" target="_blank" rel="noopener noreferrer">X</a>
-          <a href="https://www.tiktok.com/@itskyzedev" target="_blank" rel="noopener noreferrer">TikTok</a>
+          <a href="https://github.com/itsKyze/PS5-GameLauncher" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a href="https://github.com/itsKyze/PS5-GameLauncher/releases" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.5"/></svg>
+            <span>Releases</span>
+          </a>
+          <a href="https://github.com/itsKyze/PS5-GameLauncher/issues" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>
+            <span>Report a Bug</span>
+          </a>
+          <a href="https://kyze.zyron.site" target="_blank" rel="noopener noreferrer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Website</span>
+          </a>
+          <a href="https://x.com/kyzedevs" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <span>X</span>
+          </a>
+          <a href="https://www.tiktok.com/@itskyzedev" target="_blank" rel="noopener noreferrer">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1Z"/></svg>
+            <span>TikTok</span>
+          </a>
         </div>
       </div>
     </div>
@@ -506,7 +526,7 @@
       </div>
       <div class="dl-thanks-actions">
         <a class="btn btn-primary btn-sm" href="https://github.com/itsKyze/PS5-GameLauncher" target="_blank" rel="noopener noreferrer" id="dl-thanks-star">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.18-.02-2.14-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
           <span>Star on GitHub</span>
           <span class="star-count star-count-dark" data-star-count hidden></span>
         </a>
@@ -516,5 +536,6 @@
   </aside>
 
   <script src="site.js" defer></script>
+  <script src="polish.js" defer></script>
 </body>
 </html>

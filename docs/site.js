@@ -208,21 +208,36 @@
     const chapters = Array.from(document.querySelectorAll('.chapter-btn'));
     if (!video) return;
 
+    const bezel = video.closest('.cinema-bezel') || video.parentElement;
+    const chip = document.getElementById('video-chip');
+    const chipText = document.getElementById('video-chip-text');
+    let currentChapter = (chapters[0] && chapters[0].querySelector('.chapter-label')?.textContent?.trim()) || 'Welcome Back';
+
+    const updateChip = () => {
+      if (!chipText) return;
+      chipText.textContent = video.paused ? `Paused · ${currentChapter}` : currentChapter;
+    };
+
     const syncPlayIcon = () => {
       const paused = video.paused;
-      if (iconPause) iconPause.hidden = paused;
-      if (iconPlay) iconPlay.hidden = !paused;
+      if (iconPause) {
+        iconPause.hidden = paused;
+        iconPause.style.display = paused ? 'none' : 'block';
+      }
+      if (iconPlay) {
+        iconPlay.hidden = !paused;
+        iconPlay.style.display = paused ? 'block' : 'none';
+      }
+      if (bezel) bezel.classList.toggle('is-paused', paused);
+      if (chip) chip.classList.toggle('is-paused', paused);
+      updateChip();
       if (toggleBtn) toggleBtn.setAttribute('aria-label', paused ? 'Play footage' : 'Pause footage');
     };
 
-    const chipText = document.getElementById('video-chip-text');
-    video.addEventListener('loadedmetadata', () => {
-      if (!chipText) return;
-      const isAv1 = (video.currentSrc || '').includes('-av1.');
-      chipText.textContent = isAv1 ? 'Real capture · 1440p60 AV1' : 'Real capture · 1440p60';
-    });
+    video.addEventListener('loadedmetadata', updateChip);
 
-    const togglePlay = () => {
+    const togglePlay = (e) => {
+      if (e) e.stopPropagation();
       if (video.paused) video.play().catch(() => {});
       else video.pause();
     };
@@ -231,12 +246,30 @@
     if (toggleBtn) toggleBtn.addEventListener('click', togglePlay);
     video.addEventListener('play', syncPlayIcon);
     video.addEventListener('pause', syncPlayIcon);
+    syncPlayIcon();
+
+    // Clean in-page fullscreen lightbox on .cinema-frame (includes chapter strip, avoids browser Esc banner)
+    const frame = document.getElementById('cinema-frame') || bezel;
+    const setLightbox = (open) => {
+      if (!frame) return;
+      frame.classList.toggle('is-fullscreen', open);
+      if (bezel) bezel.classList.toggle('is-fullscreen', open);
+      document.body.classList.toggle('has-video-lightbox', open);
+      if (fsBtn) fsBtn.setAttribute('aria-label', open ? 'Exit fullscreen' : 'Fullscreen footage');
+    };
 
     if (fsBtn) {
-      fsBtn.addEventListener('click', () => {
-        if (video.requestFullscreen) video.requestFullscreen().catch(() => {});
+      fsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = frame && frame.classList.contains('is-fullscreen');
+        setLightbox(!isOpen);
       });
     }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && frame && frame.classList.contains('is-fullscreen')) {
+        setLightbox(false);
+      }
+    });
 
     chapters.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -244,6 +277,11 @@
         video.currentTime = t;
         video.play().catch(() => {});
         chapters.forEach((c) => c.classList.toggle('is-active', c === btn));
+        const label = btn.querySelector('.chapter-label')?.textContent?.trim();
+        if (label) {
+          currentChapter = label;
+          updateChip();
+        }
       });
     });
 
@@ -255,7 +293,15 @@
       for (const btn of chapters) {
         const start = parseFloat(btn.dataset.time || '0');
         const end = parseFloat(btn.dataset.end || '99');
-        btn.classList.toggle('is-active', cur >= start - 0.25 && cur < end);
+        const active = cur >= start - 0.25 && cur < end;
+        btn.classList.toggle('is-active', active);
+        if (active) {
+          const label = btn.querySelector('.chapter-label')?.textContent?.trim();
+          if (label && label !== currentChapter) {
+            currentChapter = label;
+            updateChip();
+          }
+        }
       }
     });
 
