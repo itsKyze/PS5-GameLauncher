@@ -199,10 +199,99 @@
     }
   });
 
-  btnBrowse.addEventListener("click", async () => {
-    if (bridge && bridge.pickFolder) {
-      const picked = await bridge.pickFolder(installPath.value);
-      if (picked) installPath.value = picked;
+  // Custom Dark Folder Browser Modal (replaces legacy Windows Browse For Folder)
+  const folderModal = document.getElementById("folder-modal");
+  const folderClose = document.getElementById("folder-close");
+  const folderCancel = document.getElementById("folder-cancel");
+  const folderSelect = document.getElementById("folder-select");
+  const folderDrives = document.getElementById("folder-drives");
+  const folderUp = document.getElementById("folder-up");
+  const folderCurrent = document.getElementById("folder-current");
+  const folderList = document.getElementById("folder-list");
+  const folderNew = document.getElementById("folder-new");
+  const folderNewRow = document.getElementById("folder-new-row");
+  const folderNewName = document.getElementById("folder-new-name");
+  const folderNewCreate = document.getElementById("folder-new-create");
+  const folderNewCancel = document.getElementById("folder-new-cancel");
+
+  let browseParent = null;
+  let browsePath = "";
+
+  async function loadFolder(path) {
+    if (!bridge || !bridge.listFolders) {
+      // Browser preview sample folders
+      browsePath = path || "C:\\Users\\KyzeDev\\AppData\\Local\\Programs";
+      browseParent = "C:\\Users\\KyzeDev\\AppData\\Local";
+      folderCurrent.value = browsePath;
+      folderDrives.innerHTML = ["C:\\", "D:\\"].map((d) => `<button type="button" class="drive-pill${browsePath.startsWith(d) ? " is-active" : ""}">${d}</button>`).join("");
+      folderList.innerHTML = ["PS5 Game Launcher", "Games", "Apps"].map((n) => `<button type="button" class="folder-item">📁 <span>${n}</span></button>`).join("");
+      return;
+    }
+    const data = await bridge.listFolders(path);
+    if (!data) return;
+    browsePath = data.current;
+    browseParent = data.parent;
+    folderCurrent.value = data.current;
+    folderUp.disabled = !data.parent;
+
+    folderDrives.innerHTML = "";
+    for (const d of data.drives || []) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = `drive-pill${data.current.toUpperCase().startsWith(d.toUpperCase()) ? " is-active" : ""}`;
+      b.textContent = d;
+      b.addEventListener("click", () => loadFolder(d));
+      folderDrives.appendChild(b);
+    }
+
+    folderList.innerHTML = "";
+    if (!data.folders || !data.folders.length) {
+      const empty = document.createElement("div");
+      empty.className = "folder-empty";
+      empty.textContent = "No subfolders here.";
+      folderList.appendChild(empty);
+    } else {
+      for (const f of data.folders) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "folder-item";
+        row.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span></span>`;
+        row.querySelector("span").textContent = f.name;
+        row.addEventListener("click", () => loadFolder(f.path));
+        folderList.appendChild(row);
+      }
+    }
+  }
+
+  btnBrowse.addEventListener("click", () => {
+    folderNewRow.hidden = true;
+    folderModal.hidden = false;
+    loadFolder(installPath.value.trim());
+  });
+
+  const closeFolderModal = () => { folderModal.hidden = true; };
+  folderClose.addEventListener("click", closeFolderModal);
+  folderCancel.addEventListener("click", closeFolderModal);
+  folderUp.addEventListener("click", () => { if (browseParent) loadFolder(browseParent); });
+  folderCurrent.addEventListener("keydown", (e) => { if (e.key === "Enter") loadFolder(folderCurrent.value); });
+  folderSelect.addEventListener("click", () => {
+    const val = (folderCurrent.value || browsePath).trim();
+    if (val) installPath.value = val;
+    closeFolderModal();
+  });
+  folderNew.addEventListener("click", () => {
+    folderNewRow.hidden = false;
+    folderNewName.value = "";
+    folderNewName.focus();
+  });
+  folderNewCancel.addEventListener("click", () => { folderNewRow.hidden = true; });
+  folderNewCreate.addEventListener("click", async () => {
+    const name = folderNewName.value.trim();
+    if (!name || !bridge || !bridge.makeFolder) return;
+    const res = await bridge.makeFolder(browsePath, name);
+    if (res && res.ok) {
+      folderNewRow.hidden = true;
+      loadFolder(res.path);
     }
   });
 
