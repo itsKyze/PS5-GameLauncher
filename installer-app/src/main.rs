@@ -15,7 +15,7 @@ use tao::window::WindowBuilder;
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ};
 use winreg::RegKey;
 use wry::http::{header, Response};
-use wry::WebViewBuilder;
+use wry::{WebContext, WebViewBuilder};
 use zip::ZipArchive;
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
@@ -340,81 +340,18 @@ fn perform_install<F: Fn(u32, &str, &str)>(opts: &InstallOptions, progress: F) -
     Ok(())
 }
 
-#[derive(Debug, Serialize)]
-struct DirEntryInfo {
-    name: String,
-    path: String,
-}
-
-#[derive(Debug, Serialize)]
-struct DirListing {
-    current: String,
-    parent: Option<String>,
-    drives: Vec<String>,
-    folders: Vec<DirEntryInfo>,
-}
-
-fn list_drives() -> Vec<String> {
-    let mut out = Vec::new();
-    for letter in b'A'..=b'Z' {
-        let root = format!("{}:\\", letter as char);
-        if Path::new(&root).exists() {
-            out.push(root);
-        }
-    }
-    out
-}
-
-fn list_folders(path_str: &str) -> DirListing {
-    let drives = list_drives();
-    let trimmed = path_str.trim();
-    let mut cur = if trimmed.is_empty() {
-        default_install_dir()
-    } else {
-        PathBuf::from(trimmed)
-    };
-    while !cur.exists() {
-        if let Some(p) = cur.parent() {
-            cur = p.to_path_buf();
-        } else {
-            cur = PathBuf::from(drives.first().map(|s| s.as_str()).unwrap_or(r"C:\"));
-            break;
-        }
-    }
-    let parent = cur.parent().map(|p| p.to_string_lossy().to_string());
-    let mut folders = Vec::new();
-    if let Ok(rd) = fs::read_dir(&cur) {
-        for entry in rd.flatten() {
-            let p = entry.path();
-            if p.is_dir() {
-                if let Some(name) = p.file_name().and_then(|n| n.to_str()) {
-                    if !name.starts_with('$') && !name.eq_ignore_ascii_case("System Volume Information") {
-                        folders.push(DirEntryInfo {
-                            name: name.to_string(),
-                            path: p.to_string_lossy().to_string(),
-                        });
-                    }
-                }
-            }
-        }
-    }
-    folders.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
-    DirListing {
-        current: cur.to_string_lossy().to_string(),
-        parent,
-        drives,
-        folders,
-    }
-}
-
-fn make_folder(parent: &str, name: &str) -> Result<String, String> {
-    let clean = name.trim();
-    if clean.is_empty() || clean.contains(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) {
-        return Err("Invalid folder name.".into());
-    }
-    let target = PathBuf::from(parent.trim()).join(clean);
-    fs::create_dir_all(&target).map_err(|e| e.to_string())?;
-    Ok(target.to_string_lossy().to_string())
+fn pick_folder_dialog() -> Option<String> {
+    let output = Command::new("powershell.exe")
+        .args([
+            "-NoProfile",
+            "-Command",
+            "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Choose install folder for PS5 Game Launcher'; if ($d.ShowDialog() -eq 'OK') { [Console]::Write($d.SelectedPath) }",
+        ])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .ok()?;
+    let s = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if s.is_empty() { None } else { Some(s) }
 }
 
 fn launch_installed(dir: &str) {
@@ -471,7 +408,7 @@ fn main() {
         .with_inner_size(LogicalSize::new(820.0, 520.0))
         .with_resizable(false)
         .with_decorations(false)
-        .with_transparent(true)
+        .with_transparent(false)
         .build(&event_loop)
         .expect("failed to create installer window");
 
@@ -490,13 +427,9 @@ window.__PS5_INSTALLER__ = {{
   minimize: () => window.ipc.postMessage(JSON.stringify({{ cmd: "minimize" }})),
   close: () => window.ipc.postMessage(JSON.stringify({{ cmd: "close" }})),
   drag: () => window.ipc.postMessage(JSON.stringify({{ cmd: "drag" }})),
-  listFolders: (path) => new Promise((resolve) => {{
-    window.__ps5ListCb = resolve;
-    window.ipc.postMessage(JSON.stringify({{ cmd: "listFolders", payload: {{ path }} }}));
-  }}),
-  makeFolder: (parent, name) => new Promise((resolve) => {{
-    window.__ps5MkdirCb = resolve;
-    window.ipc.postMessage(JSON.stringify({{ cmd: "makeFolder", payload: {{ parent, name }} }}));
+  pickFolder: () => new Promise((resolve) => {{
+    window.__ps5FolderCb = resolve;
+    window.ipc.postMessage(JSON.stringify({{ cmd: "pickFolder" }}));
   }}),
   install: (opts, onProgress) => new Promise((resolve, reject) => {{
     window.__ps5ProgCb = onProgress;
@@ -513,8 +446,13 @@ window.__PS5_INSTALLER__ = {{
     let last_dir_ipc = last_dir.clone();
     let ipc_proxy = proxy.clone();
 
-    let webview = WebViewBuilder::new()
-        .with_transparent(true)
+    // Keep WebView2 user-data folder in %TEMP% so nothing is ever created next to Setup.exe
+    let wv_data_dir = env::temp_dir().join("ps5gl-setup-webview2");
+    let _ = fs::create_dir_all(&wv_data_dir);
+    let mut web_context = WebContext::new(Some(wv_data_dir));
+
+    let webview = WebViewBuilder::new_with_web_context(&mut web_context)
+        .with_background_color((7, 8, 12, 255))
         .with_initialization_script(&bridge_js)
         .with_custom_protocol("ps5setup".into(), |_id, req| {
             let path = req.uri().path();
@@ -538,29 +476,13 @@ window.__PS5_INSTALLER__ = {{
                 "minimize" => { let _ = ipc_proxy.send_event(UserEvent::Minimize); }
                 "close" => { let _ = ipc_proxy.send_event(UserEvent::Close); }
                 "drag" => { let _ = ipc_proxy.send_event(UserEvent::DragWindow); }
-                "listFolders" => {
-                    let path = parsed.payload.get("path").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                "pickFolder" => {
                     let p = ipc_proxy.clone();
                     thread::spawn(move || {
-                        let listing = list_folders(&path);
-                        let val = serde_json::to_string(&listing).unwrap_or_else(|_| "null".into());
+                        let chosen = pick_folder_dialog();
+                        let val = serde_json::to_string(&chosen).unwrap_or_else(|_| "null".into());
                         let _ = p.send_event(UserEvent::JsEval(format!(
-                            "if (window.__ps5ListCb) {{ window.__ps5ListCb({val}); window.__ps5ListCb = null; }}"
-                        )));
-                    });
-                }
-                "makeFolder" => {
-                    let parent = parsed.payload.get("parent").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                    let name = parsed.payload.get("name").and_then(|v| v.as_str()).unwrap_or("").to_string();
-                    let p = ipc_proxy.clone();
-                    thread::spawn(move || {
-                        let res = make_folder(&parent, &name);
-                        let val = match res {
-                            Ok(path) => serde_json::json!({ "ok": true, "path": path }),
-                            Err(err) => serde_json::json!({ "ok": false, "error": err }),
-                        };
-                        let _ = p.send_event(UserEvent::JsEval(format!(
-                            "if (window.__ps5MkdirCb) {{ window.__ps5MkdirCb({val}); window.__ps5MkdirCb = null; }}"
+                            "if (window.__ps5FolderCb) {{ window.__ps5FolderCb({val}); window.__ps5FolderCb = null; }}"
                         )));
                     });
                 }
