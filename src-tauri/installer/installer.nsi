@@ -44,9 +44,30 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_ICON "${STAGE}\icons\icon.ico"
 !define MUI_UNICON "${STAGE}\icons\icon.ico"
 !define MUI_ABORTWARNING
+
+; Branded PS5 × PS3 XMB visual chrome (both installer and uninstaller)
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${__FILEDIR__}\header.bmp"
+!define MUI_HEADERIMAGE_UNBITMAP "${__FILEDIR__}\header.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\sidebar.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\sidebar.bmp"
+
+; Welcome page copy
+!define MUI_WELCOMEPAGE_TITLE "Welcome to ${PRODUCT_NAME} Setup"
+!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${PRODUCT_NAME} ${VERSION} on your computer.$\r$\n$\r$\nTurn your Windows PC into a controller-first PlayStation 5 experience — unifying Steam, Epic Games, Xbox, Ubisoft, and emulators in one interface.$\r$\n$\r$\nYour existing settings and library in %APPDATA% are always preserved during upgrades.$\r$\n$\r$\nClick Next to continue."
+
+; Directory page copy
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Choose the folder where ${PRODUCT_NAME} will be installed. If you already have a previous version, installing to the same folder upgrades it cleanly in place."
+
+; Finish page copy & website link
+!define MUI_FINISHPAGE_TITLE "${PRODUCT_NAME} is ready"
+!define MUI_FINISHPAGE_TEXT "${PRODUCT_NAME} ${VERSION} has been installed on your computer.$\r$\n$\r$\nClick Finish to close Setup."
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Run ${PRODUCT_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch ${PRODUCT_NAME}"
 !define MUI_FINISHPAGE_RUN_FUNCTION RunApp
+!define MUI_FINISHPAGE_LINK "Visit ps5-launcher.zyron.site for guides & updates"
+!define MUI_FINISHPAGE_LINK_LOCATION "https://ps5-launcher.zyron.site/"
 
 Var Updated
 Var ForceRun
@@ -59,13 +80,22 @@ Var ExtraBoxViiper
 Var ExtraBoxObs
 Var ExtraBoxYtDlp
 
+!insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 Page custom ExtrasPageShow ExtrasPageLeave
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 
+; Uninstaller Welcome / Finish copy
+!define MUI_WELCOMEPAGE_TITLE "Uninstall ${PRODUCT_NAME}"
+!define MUI_WELCOMEPAGE_TEXT "This wizard will remove ${PRODUCT_NAME} from your computer.$\r$\n$\r$\nYour library, artwork, and settings in %APPDATA% will be kept safely so you never lose your data."
+!define MUI_FINISHPAGE_TITLE "${PRODUCT_NAME} removed"
+!define MUI_FINISHPAGE_TEXT "${PRODUCT_NAME} has been uninstalled from your computer. Your saved settings and artwork remain in %APPDATA%."
+
+!insertmacro MUI_UNPAGE_WELCOME
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_UNPAGE_FINISH
 
 !insertmacro MUI_LANGUAGE "English"
 

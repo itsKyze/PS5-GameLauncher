@@ -5,6 +5,7 @@ All notable changes to **PS5 Game Launcher** are documented in this file.
 ## [1.0.1] - 2026-12-29
 
 ### Changed
+- Upgraded both the **Windows Setup installer** and **Uninstaller** (`src-tauri/installer/installer.nsi`) with branded PS5 × PS3 XMB artwork (`sidebar.bmp`, `header.bmp`), Welcome and Finish pages, a direct link to `ps5-launcher.zyron.site`, and clearer upgrade/uninstall copy.
 - Refreshed launcher icons across all sizes: transparent floating `K` mark for the titlebar, docs, and `32x32` UI icon, and a rounded `Squircle` badge with a subtle glass rim for the desktop, taskbar, and installer icons (`icon.ico`, `128x128`, `256x256`, `512x512`).
 - Redesigned the custom titlebar (`#drag-strip`) to be fully transparent and integrated with the wallpaper, adding the launcher icon on the left, a subtle `KYZE` label, and clean vertical spacing (`28px`) above the focused `Games` tab.
 - Enabled game descriptions (`.hub-desc`) below the game logo on the home hub with adjusted vertical alignment and matching entrance animation.
