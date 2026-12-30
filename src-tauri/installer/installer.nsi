@@ -45,7 +45,9 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_UNICON "${STAGE}\icons\icon.ico"
 !define MUI_ABORTWARNING
 
-; Branded PS5 × PS3 XMB visual chrome (both installer and uninstaller)
+; Branded PS5 x PS3 XMB visual chrome (both installer and uninstaller)
+!define MUI_BGCOLOR 0B0E14
+!define MUI_TEXTCOLOR F2F4F8
 !define MUI_HEADERIMAGE
 !define MUI_HEADERIMAGE_RIGHT
 !define MUI_HEADERIMAGE_BITMAP "${__FILEDIR__}\header.bmp"
@@ -53,9 +55,9 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\sidebar.bmp"
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "${__FILEDIR__}\sidebar.bmp"
 
-; Welcome page copy
+; Welcome page copy (pure ASCII to avoid encoding issues in makensis)
 !define MUI_WELCOMEPAGE_TITLE "Welcome to ${PRODUCT_NAME} Setup"
-!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${PRODUCT_NAME} ${VERSION} on your computer.$\r$\n$\r$\nTurn your Windows PC into a controller-first PlayStation 5 experience — unifying Steam, Epic Games, Xbox, Ubisoft, and emulators in one interface.$\r$\n$\r$\nYour existing settings and library in %APPDATA% are always preserved during upgrades.$\r$\n$\r$\nClick Next to continue."
+!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${PRODUCT_NAME} ${VERSION} on your computer.$\r$\n$\r$\nTurn your Windows PC into a controller-first PlayStation 5 experience - unifying Steam, Epic Games, Xbox, Ubisoft, and emulators in one interface.$\r$\n$\r$\nYour existing settings and library in %APPDATA% are always preserved during upgrades.$\r$\n$\r$\nClick Next to continue."
 
 ; Directory page copy
 !define MUI_DIRECTORYPAGE_TEXT_TOP "Choose the folder where ${PRODUCT_NAME} will be installed. If you already have a previous version, installing to the same folder upgrades it cleanly in place."
@@ -68,6 +70,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_FINISHPAGE_RUN_FUNCTION RunApp
 !define MUI_FINISHPAGE_LINK "Visit ps5-launcher.zyron.site for guides & updates"
 !define MUI_FINISHPAGE_LINK_LOCATION "https://ps5-launcher.zyron.site/"
+!define MUI_FINISHPAGE_LINK_COLOR 8CC4FF
 
 Var Updated
 Var ForceRun

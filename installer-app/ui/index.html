@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PS5 Game Launcher Setup</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="installer-window" role="application" aria-label="PS5 Game Launcher Setup">
+    <canvas id="wave-canvas" aria-hidden="true"></canvas>
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar" data-drag-region>
+      <div class="tb-brand">
+        <img src="../../renderer/assets/icon.png" alt="" class="tb-logo" draggable="false" />
+        <span class="tb-name">PS5 Game Launcher</span>
+        <span class="tb-pill" id="ver-pill">v1.0.1</span>
+      </div>
+      <div class="tb-actions">
+        <button type="button" class="tb-btn" id="btn-min" aria-label="Minimize">
+          <svg width="11" height="11" viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="tb-btn tb-close" id="btn-close" aria-label="Close">
+          <svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="installer-body">
+      <!-- Left Navigation Rail -->
+      <aside class="step-rail" aria-label="Setup steps">
+        <div class="rail-hero">
+          <img src="../../renderer/assets/icon.png" alt="K Logo" class="rail-logo" draggable="false" />
+          <div class="rail-label">Setup Wizard</div>
+        </div>
+
+        <ol class="steps" id="step-list">
+          <li class="step is-active" data-step="0">
+            <span class="step-num">1</span>
+            <span class="step-text">Welcome</span>
+          </li>
+          <li class="step" data-step="1">
+            <span class="step-num">2</span>
+            <span class="step-text">Location</span>
+          </li>
+          <li class="step" data-step="2">
+            <span class="step-num">3</span>
+            <span class="step-text">Extras</span>
+          </li>
+          <li class="step" data-step="3">
+            <span class="step-num">4</span>
+            <span class="step-text">Install</span>
+          </li>
+          <li class="step" data-step="4">
+            <span class="step-num">5</span>
+            <span class="step-text">Complete</span>
+          </li>
+        </ol>
+
+        <div class="rail-foot">
+          <span class="rail-dot"></span>
+          <span id="mode-label">Preview Mode</span>
+        </div>
+      </aside>
+
+      <!-- Main Step Content -->
+      <main class="stage">
+        <!-- STEP 1: Welcome -->
+        <section class="page is-active" data-page="0">
+          <div class="page-head">
+            <span class="kicker">PlayStation 5 Experience on Windows</span>
+            <h1>Welcome to PS5 Game Launcher</h1>
+            <p class="lead">
+              Controller-first from cold boot to in-game overlay. Unify Steam, Epic Games, Xbox, Ubisoft, and emulators in one quiet, Rust-powered interface.
+            </p>
+          </div>
+
+          <div class="feature-strip">
+            <div class="feat-card">
+              <strong>Safe Upgrades</strong>
+              <span>Your library, artwork, and settings in <code>%APPDATA%</code> are always preserved.</span>
+            </div>
+            <div class="feat-card">
+              <strong>Zero Bloat</strong>
+              <span>Built in Rust + WebView2 with optional controller &amp; capture add-ons.</span>
+            </div>
+            <div class="feat-card">
+              <strong>Auto-Updates</strong>
+              <span>Silent background updates from GitHub Releases verified with SHA-512.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: Install Location -->
+        <section class="page" data-page="1">
+          <div class="page-head">
+            <span class="kicker">Step 2 of 5</span>
+            <h1>Choose Install Location</h1>
+            <p class="lead">
+              Select where PS5 Game Launcher should be installed. Installing over an existing copy upgrades it cleanly in place.
+            </p>
+          </div>
+
+          <div class="field-card">
+            <label for="install-path">Destination folder</label>
+            <div class="path-row">
+              <input id="install-path" type="text" value="C:\Users\KyzeDev\AppData\Local\Programs\PS5 Game Launcher" spellcheck="false" />
+              <button type="button" class="btn btn-ghost" id="btn-browse">Browse...</button>
+            </div>
+            <div class="disk-row">
+              <span>Space required: <strong>17.4 MB</strong></span>
+              <span>Available: <strong id="disk-free">16.6 GB</strong></span>
+            </div>
+          </div>
+
+          <div class="toggles-grid">
+            <label class="toggle-card">
+              <input type="checkbox" id="opt-desktop" checked />
+              <span class="chk"></span>
+              <span class="toggle-copy">
+                <strong>Desktop Shortcut</strong>
+                <small>Add an icon on your desktop</small>
+              </span>
+            </label>
+            <label class="toggle-card">
+              <input type="checkbox" id="opt-startmenu" checked />
+              <span class="chk"></span>
+              <span class="toggle-copy">
+                <strong>Start Menu Shortcut</strong>
+                <small>Pin under Start Menu programs</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 3: Optional Extras -->
+        <section class="page" data-page="2">
+          <div class="page-head">
+            <span class="kicker">Step 3 of 5 · Optional</span>
+            <h1>Extras &amp; Add-ons</h1>
+            <p class="lead">
+              Choose optional tools downloaded from their official GitHub pages at the end of setup. You can also install these later inside the launcher.
+            </p>
+          </div>
+
+          <div class="extras-list" id="extras-list">
+            <label class="extra-card" data-extra="hidhide">
+              <input type="checkbox" id="extra-hidhide" />
+              <span class="chk"></span>
+              <span class="extra-copy">
+                <strong>HidHide</strong>
+                <small>Hides your real controller from games (prevents double input). Installs a driver.</small>
+              </span>
+              <span class="extra-badge">Driver</span>
+            </label>
+
+            <label class="extra-card" data-extra="viiper">
+              <input type="checkbox" id="extra-viiper" />
+              <span class="chk"></span>
+              <span class="extra-copy">
+                <strong>VIIPER</strong>
+                <small>Virtual controller games see (with USBIP). Starts with Windows and installs a driver.</small>
+              </span>
+              <span class="extra-badge">Driver</span>
+            </label>
+
+            <label class="extra-card" data-extra="obs">
+              <input type="checkbox" id="extra-obs" />
+              <span class="chk"></span>
+              <span class="extra-copy">
+                <strong>OBS Studio</strong>
+                <small>Records clips, screenshots, and gameplay for Settings › Captures.</small>
+              </span>
+              <span class="extra-badge">Optional</span>
+            </label>
+
+            <label class="extra-card is-installed" data-extra="ytdlp">
+              <input type="checkbox" id="extra-ytdlp" disabled />
+              <span class="chk"></span>
+              <span class="extra-copy">
+                <strong>yt-dlp</strong>
+                <small>Game theme music from YouTube (Settings › Sound). Small tool, no driver.</small>
+              </span>
+              <span class="extra-badge badge-done">Installed</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- STEP 4: Installing -->
+        <section class="page" data-page="3">
+          <div class="page-head">
+            <span class="kicker">Installing</span>
+            <h1>Setting up PS5 Game Launcher</h1>
+            <p class="lead" id="install-status">Preparing installation...</p>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-meta">
+              <span id="install-file">Initializing payload...</span>
+              <span class="mono" id="install-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="log-wrap">
+            <button type="button" class="log-toggle" id="btn-log-toggle">
+              <span>Show installation details</span>
+              <span id="log-arrow">▾</span>
+            </button>
+            <pre class="install-log" id="install-log" hidden></pre>
+          </div>
+        </section>
+
+        <!-- STEP 5: Complete -->
+        <section class="page" data-page="4">
+          <div class="done-wrap">
+            <div class="done-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+            </div>
+            <h1>You’re all set.</h1>
+            <p class="lead">
+              PS5 Game Launcher <strong id="done-ver">v1.0.1</strong> has been installed and is ready to launch.
+            </p>
+
+            <label class="toggle-card done-launch">
+              <input type="checkbox" id="opt-launch" checked />
+              <span class="chk"></span>
+              <span class="toggle-copy">
+                <strong>Launch PS5 Game Launcher</strong>
+                <small>Start right after closing Setup</small>
+              </span>
+            </label>
+
+            <a class="done-link" href="https://ps5-launcher.zyron.site/" target="_blank" rel="noopener noreferrer">
+              Visit ps5-launcher.zyron.site for guides &amp; updates →
+            </a>
+          </div>
+        </section>
+
+        <!-- Bottom Footer Navigation -->
+        <footer class="stage-foot">
+          <button type="button" class="btn btn-ghost" id="btn-back" hidden>Back</button>
+          <div class="foot-right">
+            <button type="button" class="btn btn-ghost" id="btn-cancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="btn-next">Next</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Custom Cancel Confirmation Dialog (replaces ugly Win32 MessageBox) -->
+    <div class="modal-backdrop" id="quit-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quit-title">
+        <h2 id="quit-title">Cancel Setup?</h2>
+        <p>PS5 Game Launcher hasn’t finished installing yet. Are you sure you want to exit?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="quit-no">Keep Installing</button>
+          <button type="button" class="btn btn-primary" id="quit-yes">Quit Setup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
