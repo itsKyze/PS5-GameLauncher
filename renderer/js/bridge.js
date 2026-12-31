@@ -237,6 +237,9 @@
     btScan: "bt:scan",
     cacheSize: "cache:size",
     dataDir: "app:dataDir",
+    musicSources: "music:sources",
+    musicTracks: "music:tracks",
+    musicAudio: "music:audio",
     backupDefaultPath: "backup:defaultPath",
     backupExport: "backup:export",
     backupImport: "backup:import",
@@ -308,7 +311,7 @@
   ];
 
   // Answers that are raw bytes (theme music audio): an ArrayBuffer, or null.
-  const BINARY = new Set(["theme:audio", "theme:trackAudio"]);
+  const BINARY = new Set(["theme:audio", "theme:trackAudio", "music:audio"]);
 
   const { invoke } = tauri.core;
   const api = {};

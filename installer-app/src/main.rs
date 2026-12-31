@@ -487,7 +487,12 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     let silent = args.iter().any(|a| a.eq_ignore_ascii_case("/S") || a.eq_ignore_ascii_case("--silent"));
     let force_run = args.iter().any(|a| a.eq_ignore_ascii_case("--force-run"));
-    let uninstall = args.iter().any(|a| a.eq_ignore_ascii_case("--uninstall"));
+    let exe_is_uninstaller = env::current_exe()
+        .ok()
+        .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_ascii_lowercase()))
+        .map(|n| n.starts_with("uninstall"))
+        .unwrap_or(false);
+    let uninstall = exe_is_uninstaller || args.iter().any(|a| a.eq_ignore_ascii_case("--uninstall"));
 
     if uninstall && silent {
         perform_uninstall(|_, _, _| {});

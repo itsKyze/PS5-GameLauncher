@@ -1131,6 +1131,8 @@ pub async fn dispatch(app: AppHandle, from: String, channel: &str, args: Vec<Val
         "gamepass:product" => crate::gamepass::product(&s_or_empty(&arg(&args, 0)), &s_or_empty(&arg(&args, 1))).await,
         "cache:size" => Ok(json!(library::cache_size(&app).await)),
         "app:dataDir" => Ok(json!(l.dirs.data.to_string_lossy())),
+        "music:sources" => Ok(crate::music::sources()),
+        "music:tracks" => crate::music::tracks(&s_or_empty(&arg(&args, 0))),
         "backup:defaultPath" => Ok(json!(crate::backup::default_path().to_string_lossy())),
         "backup:export" => {
             let dest = s_or_empty(&arg(&args, 0));
@@ -1147,7 +1149,7 @@ pub async fn dispatch(app: AppHandle, from: String, channel: &str, args: Vec<Val
         }
         "app:openExternal" => {
             static ALLOWED: LazyLock<Regex> = LazyLock::new(|| {
-                Regex::new(r"^(steam://|discord://|com\.epicgames\.launcher://(store|apps)/|https://(store\.steampowered\.com|store\.epicgames\.com|www\.steamgriddb\.com|discord\.com/developers|steamcommunity\.com/dev/apikey|github\.com/nefarius/HidHide|github\.com/Alia5/VIIPER|github\.com/itsKyze|kyze\.zyron\.site|ps5-launcher\.zyron\.site|(www\.)?(x|twitter|tiktok)\.com|obsproject\.com)/?)").unwrap()
+                Regex::new(r"^(steam://|discord://|com\.epicgames\.launcher://(store|apps)/|https://(store\.steampowered\.com|store\.epicgames\.com|www\.steamgriddb\.com|discord\.com/developers|steamcommunity\.com/dev/apikey|github\.com/nefarius/HidHide|github\.com/Alia5/VIIPER|github\.com/itsKyze|kyze\.zyron\.site|ps5-launcher\.zyron\.site|(www\.)?(x|twitter|tiktok)\.com|open\.spotify\.com|music\.apple\.com|obsproject\.com)/?)").unwrap()
             });
             let url = s_or_empty(&arg(&args, 0));
             if url == "ms-settings:nightlight" || ALLOWED.is_match(&url) {
@@ -1260,6 +1262,7 @@ pub async fn dispatch_bin(app: AppHandle, channel: &str, args: Vec<Value>) -> Re
             let track = thememusic::find(&app, &g).await;
             thememusic::audio(&app, track, false).await
         }
+        "music:audio" => Ok(crate::music::audio(&arg_str(&args, 0))),
         "theme:trackAudio" => {
             let mut t = arg(&args, 0);
             if t.is_object() {

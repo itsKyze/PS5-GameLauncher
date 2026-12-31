@@ -60,6 +60,7 @@ import { powerOptions } from "../power.js";
 import { renderHints, glyph } from "../ui/glyphs.js";
 import { sliderHtml, setSlider, dragSlider } from "../ui/slider.js";
 import { t } from "../i18n.js";
+import { openMusicBrowser, localMusic } from "../localmusic.js";
 import {
   mainBattery,
   modelName,
@@ -2401,8 +2402,31 @@ export class QuickMenu {
           ];
         },
       },
+      {
+        type: "action",
+        icon: "music",
+        label: "Music Sources",
+        value: () =>
+          localMusic.current
+            ? localMusic.playing
+              ? `♪ ${localMusic.current.title}`
+              : localMusic.current.title
+            : "USB · PC · Apps",
+        run: () => this.openMusicSources(),
+      },
     ];
     return { title: "Music", player: true, rows, initial: 1 };
+  }
+
+  /** PS5-style Music Sources & USB Tracklist browser (uses native Quick Menu UI system). */
+  openMusicSources() {
+    return openMusicBrowser({
+      openExternal: (url) => api.openExternal(url),
+      notify: (msg) => toast(msg),
+      glyphFn: (name) => glyph(name),
+      optionsMenuFn: (opts) => optionsMenu(opts),
+      sfxFn: sfx,
+    });
   }
 
   /** The Music card's options (its … button and Options): shuffle, repeat and the app it controls. */
@@ -3643,6 +3667,9 @@ export class QuickMenu {
   /* ---------------------------------------------------------------- */
 
   handle(action) {
+    if (typeof window.__ps5MusicHandleAction === "function") {
+      return window.__ps5MusicHandleAction(action);
+    }
     if (this.customizing) {
       if (action === "left" || action === "right") {
         if (this.barNav.move(action === "left" ? -1 : 1)) sfx.move();

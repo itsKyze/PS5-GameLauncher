@@ -23,6 +23,7 @@ mod legendary;
 mod library;
 mod metadata;
 mod monitor;
+mod music;
 mod obs;
 mod overlay;
 mod protocol;
