@@ -29,6 +29,7 @@
 
   // Populate live system values injected by the Rust installer (window.__PS5_INIT__)
   const initData = window.__PS5_INIT__ || null;
+  const isUninstall = Boolean(initData && initData.mode === "uninstall");
   if (initData) {
     if (initData.version) {
       const vp = document.getElementById("ver-pill");
@@ -78,6 +79,23 @@
       s.classList.toggle("is-done", i < step);
     });
 
+    if (isUninstall) {
+      btnBack.hidden = true;
+      btnCancel.hidden = step === 4;
+      btnCancel.disabled = installing;
+      if (step === 0) {
+        btnNext.textContent = "Uninstall";
+        btnNext.disabled = false;
+      } else if (step === 3) {
+        btnNext.textContent = "Removing...";
+        btnNext.disabled = true;
+      } else if (step === 4) {
+        btnNext.textContent = "Close";
+        btnNext.disabled = false;
+      }
+      return;
+    }
+
     btnBack.hidden = step === 0 || step >= 3;
     btnCancel.hidden = step === 4;
     btnCancel.disabled = installing;
@@ -94,6 +112,43 @@
     }
 
     if (step !== 3) btnNext.disabled = false;
+  }
+
+  // Configure matching sleek Uninstall view using the exact same PS5 x PS3 XMB UI
+  if (isUninstall) {
+    if (modeLabel) modeLabel.textContent = "Uninstaller";
+    const railLbl = document.querySelector(".rail-label");
+    if (railLbl) railLbl.textContent = "Uninstall";
+    // Show only 3 clean steps: Confirm -> Remove -> Done
+    railSteps[0].querySelector(".step-text").textContent = "Confirm";
+    railSteps[1].hidden = true;
+    railSteps[2].hidden = true;
+    railSteps[3].querySelector(".step-num").textContent = "2";
+    railSteps[3].querySelector(".step-text").textContent = "Remove";
+    railSteps[4].querySelector(".step-num").textContent = "3";
+    railSteps[4].querySelector(".step-text").textContent = "Done";
+
+    const p0 = pages[0];
+    p0.querySelector(".kicker").textContent = "Remove Application";
+    p0.querySelector("h1").textContent = "Uninstall PS5 Game Launcher";
+    p0.querySelector(".lead").textContent =
+      "This will remove the launcher executable, shortcuts, and uninstall entry from your computer.";
+    p0.querySelector(".feature-strip").innerHTML = `
+      <div class="feat-card"><strong>Data Preserved</strong><span>Your library, artwork, and settings in <code>%APPDATA%</code> remain completely safe.</span></div>
+      <div class="feat-card"><strong>Clean Removal</strong><span>Removes installed binaries, shortcuts, and registry entries only.</span></div>
+      <div class="feat-card"><strong>Reinstall Anytime</strong><span>Download the latest build again whenever you want to return.</span></div>
+    `;
+
+    const p3 = pages[3];
+    p3.querySelector(".kicker").textContent = "Removing";
+    p3.querySelector("h1").textContent = "Removing PS5 Game Launcher";
+
+    const p4 = pages[4];
+    p4.querySelector("h1").textContent = "Removed successfully.";
+    p4.querySelector(".lead").innerHTML =
+      "PS5 Game Launcher has been removed. Your settings and library in <code>%APPDATA%</code> remain safe.";
+    const doneLaunch = p4.querySelector(".done-launch");
+    if (doneLaunch) doneLaunch.hidden = true;
   }
 
   function appendLog(line) {
@@ -177,7 +232,33 @@
     runPreviewInstall();
   }
 
+  async function startUninstall() {
+    step = 3;
+    installing = true;
+    installLog.textContent = "";
+    render();
+    if (bridge && bridge.uninstall) {
+      await bridge.uninstall((p) => {
+        progressFill.style.width = `${p.percent}%`;
+        installPct.textContent = `${p.percent}%`;
+        installFile.textContent = p.message;
+        appendLog(p.log || p.message);
+      });
+    }
+    installing = false;
+    step = 4;
+    render();
+  }
+
   btnNext.addEventListener("click", () => {
+    if (isUninstall) {
+      if (step === 0) startUninstall();
+      else if (step === 4) {
+        if (bridge && bridge.close) bridge.close();
+        else window.close();
+      }
+      return;
+    }
     if (step < 2) {
       step++;
       render();
@@ -295,4 +376,9 @@
   requestAnimationFrame(draw);
 
   render();
+
+  // Signal Rust once the dark UI & first wave frame have painted (zero white flash on startup)
+  if (bridge && bridge.ready) {
+    requestAnimationFrame(() => requestAnimationFrame(() => bridge.ready()));
+  }
 })();

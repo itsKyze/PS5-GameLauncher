@@ -11,7 +11,8 @@ use std::thread;
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::window::WindowBuilder;
+use tao::platform::windows::WindowExtWindows;
+use tao::window::{Window, WindowBuilder};
 use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ};
 use winreg::RegKey;
 use wry::http::{header, Response};
@@ -41,6 +42,7 @@ fn app_version() -> &'static str {
 #[derive(Debug)]
 enum UserEvent {
     JsEval(String),
+    ShowWindow,
     DragWindow,
     Minimize,
     Close,
@@ -81,6 +83,7 @@ struct ExtrasOptions {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct InitInfo {
+    mode: String,
     version: String,
     install_dir: String,
     payload_bytes: u64,
@@ -199,10 +202,12 @@ fn write_uninstall_registry(install_dir: &Path, self_exe: &Path, approx_kb: u32)
     Ok(())
 }
 
-fn perform_uninstall(silent: bool) {
+fn perform_uninstall<F: Fn(u32, &str, &str)>(progress: F) {
     let dir = default_install_dir();
+    progress(15, "Closing running launcher instances...", "Stopping PS5 Game Launcher & syshelper.exe");
     close_running_launcher();
     if dir.exists() {
+        progress(42, "Removing application files...", &format!("Removing files in {}", dir.display()));
         let _ = fs::remove_file(dir.join(EXE_NAME));
         let _ = fs::remove_file(dir.join("syshelper.exe"));
         let _ = fs::remove_file(dir.join("libVIIPER.dll"));
@@ -211,6 +216,7 @@ fn perform_uninstall(silent: bool) {
         let _ = fs::remove_dir_all(dir.join("icons"));
         let _ = fs::remove_dir_all(dir.join("ps5assets"));
     }
+    progress(72, "Removing shortcuts...", "Removing Desktop & Start Menu shortcuts");
     if let Ok(profile) = env::var("USERPROFILE") {
         let _ = fs::remove_file(PathBuf::from(profile).join("Desktop").join(format!("{PRODUCT_NAME}.lnk")));
     }
@@ -221,18 +227,10 @@ fn perform_uninstall(silent: bool) {
                 .join(format!("{PRODUCT_NAME}.lnk")),
         );
     }
+    progress(88, "Cleaning uninstall registry entry...", &format!("Deleting HKCU\\{UNINST_KEY}"));
     let hkcu = RegKey::predef(HKEY_CURRENT_USER);
     let _ = hkcu.delete_subkey_all(UNINST_KEY);
-    if !silent {
-        let _ = Command::new("powershell.exe")
-            .args([
-                "-NoProfile",
-                "-Command",
-                "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show('PS5 Game Launcher has been removed. Your settings and library in %APPDATA% remain safe.', 'PS5 Game Launcher Uninstall') | Out-Null",
-            ])
-            .creation_flags(CREATE_NO_WINDOW)
-            .status();
-    }
+    progress(100, "Uninstall complete.", "Done - %APPDATA% settings and library kept safe.");
 }
 
 fn perform_install<F: Fn(u32, &str, &str)>(opts: &InstallOptions, progress: F) -> Result<(), String> {
@@ -361,14 +359,138 @@ fn launch_installed(dir: &str) {
     }
 }
 
+#[link(name = "dwmapi")]
+extern "system" {
+    fn DwmSetWindowAttribute(
+        hwnd: isize,
+        dw_attribute: u32,
+        pv_attribute: *const std::ffi::c_void,
+        cb_attribute: u32,
+    ) -> i32;
+}
+
+#[link(name = "gdi32")]
+extern "system" {
+    fn CreateRoundRectRgn(x1: i32, y1: i32, x2: i32, y2: i32, w: i32, h: i32) -> isize;
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct Rect {
+    left: i32,
+    top: i32,
+    right: i32,
+    bottom: i32,
+}
+
+#[repr(C)]
+#[derive(Default)]
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+#[link(name = "user32")]
+extern "system" {
+    fn SetWindowRgn(hwnd: isize, hrgn: isize, redraw: i32) -> i32;
+    fn GetWindowRect(hwnd: isize, lp_rect: *mut Rect) -> i32;
+    fn GetClientRect(hwnd: isize, lp_rect: *mut Rect) -> i32;
+    fn ClientToScreen(hwnd: isize, lp_point: *mut Point) -> i32;
+}
+
+fn is_windows_11() -> bool {
+    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
+    hklm.open_subkey_with_flags(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", KEY_READ)
+        .ok()
+        .and_then(|k| k.get_value::<String, _>("CurrentBuildNumber").ok())
+        .and_then(|s| s.parse::<u32>().ok())
+        .map(|b| b >= 22000)
+        .unwrap_or(false)
+}
+
+fn apply_rounded_region(window: &Window) {
+    let hwnd = window.hwnd() as isize;
+    let mut win_rect = Rect::default();
+    let mut client_rect = Rect::default();
+    let mut origin = Point::default();
+
+    unsafe {
+        if GetWindowRect(hwnd, &mut win_rect) == 0
+            || GetClientRect(hwnd, &mut client_rect) == 0
+            || ClientToScreen(hwnd, &mut origin) == 0
+        {
+            return;
+        }
+    }
+
+    // Clip strictly to the WebView2 client rect so the OS non-client border/frame never peeks through
+    let left = origin.x - win_rect.left;
+    let top = origin.y - win_rect.top;
+    let right = left + (client_rect.right - client_rect.left);
+    let bottom = top + (client_rect.bottom - client_rect.top);
+    if right <= left || bottom <= top {
+        return;
+    }
+
+    let scale = window.scale_factor();
+    let diameter = (28.0 * scale).round() as i32; // matches CSS border-radius: 14px
+    unsafe {
+        let rgn = CreateRoundRectRgn(left, top, right + 1, bottom + 1, diameter, diameter);
+        if rgn != 0 {
+            let _ = SetWindowRgn(hwnd, rgn, 1);
+        }
+    }
+}
+
+fn apply_dwm_frame(window: &Window) {
+    const DWMWA_USE_IMMERSIVE_DARK_MODE: u32 = 20;
+    const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
+    const DWMWA_BORDER_COLOR: u32 = 34;
+    const DWMWCP_ROUND: u32 = 2;
+    // COLORREF is 0x00BBGGRR -> #1e232e (subtle dark graphite hairline matching the UI)
+    const BORDER_DARK_GRAPHITE: u32 = 0x002E231E;
+
+    let hwnd = window.hwnd() as isize;
+    let dark_mode: i32 = 1;
+    let corner_pref: u32 = DWMWCP_ROUND;
+    let border_color: u32 = BORDER_DARK_GRAPHITE;
+
+    unsafe {
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_USE_IMMERSIVE_DARK_MODE,
+            &dark_mode as *const _ as *const std::ffi::c_void,
+            std::mem::size_of::<i32>() as u32,
+        );
+        if is_windows_11() {
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                &corner_pref as *const _ as *const std::ffi::c_void,
+                std::mem::size_of::<u32>() as u32,
+            );
+            let _ = DwmSetWindowAttribute(
+                hwnd,
+                DWMWA_BORDER_COLOR,
+                &border_color as *const _ as *const std::ffi::c_void,
+                std::mem::size_of::<u32>() as u32,
+            );
+        }
+    }
+
+    if !is_windows_11() {
+        apply_rounded_region(window);
+    }
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     let silent = args.iter().any(|a| a.eq_ignore_ascii_case("/S") || a.eq_ignore_ascii_case("--silent"));
     let force_run = args.iter().any(|a| a.eq_ignore_ascii_case("--force-run"));
     let uninstall = args.iter().any(|a| a.eq_ignore_ascii_case("--uninstall"));
 
-    if uninstall {
-        perform_uninstall(silent);
+    if uninstall && silent {
+        perform_uninstall(|_, _, _| {});
         return;
     }
 
@@ -403,16 +525,21 @@ fn main() {
     let event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
+    // Start hidden until WebView2 paints our dark UI — eliminates the white startup flash completely
     let window = WindowBuilder::new()
-        .with_title("PS5 Game Launcher Setup")
+        .with_title(if uninstall { "PS5 Game Launcher Uninstall" } else { "PS5 Game Launcher Setup" })
         .with_inner_size(LogicalSize::new(820.0, 520.0))
         .with_resizable(false)
         .with_decorations(false)
         .with_transparent(false)
+        .with_visible(false)
         .build(&event_loop)
         .expect("failed to create installer window");
 
+    apply_dwm_frame(&window);
+
     let init_info = InitInfo {
+        mode: if uninstall { "uninstall".into() } else { "install".into() },
         version: app_version().to_string(),
         install_dir: default_install_dir().to_string_lossy().to_string(),
         payload_bytes: PAYLOAD_ZIP.len() as u64,
@@ -424,6 +551,7 @@ fn main() {
         r#"
 window.__PS5_INIT__ = {init_json};
 window.__PS5_INSTALLER__ = {{
+  ready: () => window.ipc.postMessage(JSON.stringify({{ cmd: "ready" }})),
   minimize: () => window.ipc.postMessage(JSON.stringify({{ cmd: "minimize" }})),
   close: () => window.ipc.postMessage(JSON.stringify({{ cmd: "close" }})),
   drag: () => window.ipc.postMessage(JSON.stringify({{ cmd: "drag" }})),
@@ -436,6 +564,11 @@ window.__PS5_INSTALLER__ = {{
     window.__ps5DoneCb = resolve;
     window.__ps5ErrCb = reject;
     window.ipc.postMessage(JSON.stringify({{ cmd: "install", payload: opts }}));
+  }}),
+  uninstall: (onProgress) => new Promise((resolve) => {{
+    window.__ps5ProgCb = onProgress;
+    window.__ps5DoneCb = resolve;
+    window.ipc.postMessage(JSON.stringify({{ cmd: "uninstall" }}));
   }}),
   finish: (opts) => window.ipc.postMessage(JSON.stringify({{ cmd: "finish", payload: opts || {{}} }})),
 }};
@@ -473,6 +606,7 @@ window.__PS5_INSTALLER__ = {{
                 return;
             };
             match parsed.cmd.as_str() {
+                "ready" => { let _ = ipc_proxy.send_event(UserEvent::ShowWindow); }
                 "minimize" => { let _ = ipc_proxy.send_event(UserEvent::Minimize); }
                 "close" => { let _ = ipc_proxy.send_event(UserEvent::Close); }
                 "drag" => { let _ = ipc_proxy.send_event(UserEvent::DragWindow); }
@@ -520,6 +654,24 @@ window.__PS5_INSTALLER__ = {{
                         }
                     });
                 }
+                "uninstall" => {
+                    let p = ipc_proxy.clone();
+                    thread::spawn(move || {
+                        perform_uninstall(|percent, message, log| {
+                            let ev = serde_json::json!({
+                                "percent": percent,
+                                "message": message,
+                                "log": log,
+                            });
+                            let _ = p.send_event(UserEvent::JsEval(format!(
+                                "if (window.__ps5ProgCb) window.__ps5ProgCb({ev});"
+                            )));
+                        });
+                        let _ = p.send_event(UserEvent::JsEval(
+                            "if (window.__ps5DoneCb) { window.__ps5DoneCb(); window.__ps5DoneCb = null; }".into(),
+                        ));
+                    });
+                }
                 "finish" => {
                     let launch = parsed.payload.get("launch").and_then(|v| v.as_bool()).unwrap_or(false);
                     let dir = last_dir_ipc.lock().map(|d| d.clone()).unwrap_or_default();
@@ -531,14 +683,33 @@ window.__PS5_INSTALLER__ = {{
         .build(&window)
         .expect("failed to build WebView2 installer");
 
+    // Safety fallback so window always appears even if WebView2 init is slow
+    let fallback_proxy = proxy.clone();
+    thread::spawn(move || {
+        thread::sleep(std::time::Duration::from_millis(1800));
+        let _ = fallback_proxy.send_event(UserEvent::ShowWindow);
+    });
+
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 *control_flow = ControlFlow::Exit;
             }
+            Event::WindowEvent { event: WindowEvent::Resized(_), .. } => {
+                if !is_windows_11() {
+                    apply_rounded_region(&window);
+                }
+            }
             Event::UserEvent(UserEvent::JsEval(code)) => {
                 let _ = webview.evaluate_script(&code);
+            }
+            Event::UserEvent(UserEvent::ShowWindow) => {
+                if !is_windows_11() {
+                    apply_rounded_region(&window);
+                }
+                window.set_visible(true);
+                window.set_focus();
             }
             Event::UserEvent(UserEvent::DragWindow) => {
                 let _ = window.drag_window();
