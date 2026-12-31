@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "updated": "2026-12-31",
+  "themes": [
+    {
+      "id": "ps5",
+      "name": "PlayStation 5",
+      "subtitle": "OLED monochrome spotlight & calm focus",
+      "builtin": true,
+      "accent": "#e7e9ee",
+      "bg": "#07080b"
+    },
+    {
+      "id": "ps1",
+      "name": "PlayStation (30th)",
+      "subtitle": "Classic heritage slate & warm charcoal",
+      "builtin": true,
+      "accent": "#d8dce4",
+      "bg": "#0c121f"
+    },
+    {
+      "id": "ps2",
+      "name": "PlayStation 2 (30th)",
+      "subtitle": "Deep cobalt glass & midnight indigo",
+      "builtin": true,
+      "accent": "#367ed6",
+      "bg": "#0e091f"
+    },
+    {
+      "id": "ps3",
+      "name": "PlayStation 3 (30th)",
+      "subtitle": "XMB silk wave & royal violet accents",
+      "builtin": true,
+      "accent": "#8d66ff",
+      "bg": "#0e091f"
+    },
+    {
+      "id": "ps4",
+      "name": "PlayStation 4 (30th)",
+      "subtitle": "Classic sky blue & crisp glass panels",
+      "builtin": true,
+      "accent": "#55bcf5",
+      "bg": "#0e1f29"
+    }
+  ]
+}

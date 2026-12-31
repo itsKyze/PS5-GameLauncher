@@ -7,6 +7,63 @@
 // The text is English, translated like the rest of the interface (t()).
 
 export const NOTES = {
+  "1.1.0": {
+    from: "1.0.1",
+    summary: [
+      [
+        "Backup & Restore (.zip)",
+        "Export full or compact backups of your settings, library, avatars, and optional artwork straight from System Settings.",
+      ],
+      [
+        "Playtime Stats & Quick Update Check",
+        "View total library count, tracked playtime, and your most-played game, plus one-click update checks.",
+      ],
+      [
+        "Refined Installer & Theme Catalog",
+        "Hardened dark Rust/WebView2 uninstall error handling and added a remote GitHub themes.json catalog with offline fallback.",
+      ],
+    ],
+    sections: [
+      {
+        id: "features",
+        icon: "sparkle",
+        title: "New Features",
+        items: [
+          [
+            "Backup & Restore (.zip)",
+            "New Rust backup module (backup.rs) exports validated .zip archives with settings.json, library.json, avatars, and optional artwork, and safely restores them with path-traversal protection.",
+          ],
+          [
+            "Playtime Stats",
+            "Live library count, total tracked playtime, and most-played game summary inside Settings › System › Playtime Stats.",
+          ],
+          [
+            "Themes Catalog (GitHub JSON)",
+            "Supports fetching theme metadata from docs/themes.json on GitHub with seamless fallback to the built-in PS1–PS5 designs when offline.",
+          ],
+          [
+            "Quick Update Check",
+            "Check for new GitHub Releases immediately from Settings › System › Backup & Restore.",
+          ],
+        ],
+      },
+      {
+        id: "improvements",
+        icon: "wrench",
+        title: "Improvements & Fixes",
+        items: [
+          [
+            "Installer & Uninstaller Resilience",
+            "Added proper error handling and status reporting inside the Rust/WebView2 uninstaller UI so failed removals never report false success.",
+          ],
+          [
+            "Verified Controller & Renderer Suites",
+            "Passed all 15 JavaScript unit tests and native C# PadLayoutTests controller checks.",
+          ],
+        ],
+      },
+    ],
+  },
   "1.0.1": {
     from: "1.0.0",
     summary: [

@@ -1131,6 +1131,20 @@ pub async fn dispatch(app: AppHandle, from: String, channel: &str, args: Vec<Val
         "gamepass:product" => crate::gamepass::product(&s_or_empty(&arg(&args, 0)), &s_or_empty(&arg(&args, 1))).await,
         "cache:size" => Ok(json!(library::cache_size(&app).await)),
         "app:dataDir" => Ok(json!(l.dirs.data.to_string_lossy())),
+        "backup:defaultPath" => Ok(json!(crate::backup::default_path().to_string_lossy())),
+        "backup:export" => {
+            let dest = s_or_empty(&arg(&args, 0));
+            let include_artwork = arg(&args, 1).as_bool().unwrap_or(true);
+            let path = if dest.is_empty() { None } else { Some(std::path::PathBuf::from(dest)) };
+            crate::backup::export(&app, path, include_artwork)
+        }
+        "backup:import" => {
+            let src = s_or_empty(&arg(&args, 0));
+            if src.is_empty() {
+                return Err("Choose a backup .zip file to restore.".into());
+            }
+            crate::backup::import(&app, std::path::PathBuf::from(src))
+        }
         "app:openExternal" => {
             static ALLOWED: LazyLock<Regex> = LazyLock::new(|| {
                 Regex::new(r"^(steam://|discord://|com\.epicgames\.launcher://(store|apps)/|https://(store\.steampowered\.com|store\.epicgames\.com|www\.steamgriddb\.com|discord\.com/developers|steamcommunity\.com/dev/apikey|github\.com/nefarius/HidHide|github\.com/Alia5/VIIPER|github\.com/itsKyze|kyze\.zyron\.site|ps5-launcher\.zyron\.site|(www\.)?(x|twitter|tiktok)\.com|obsproject\.com)/?)").unwrap()

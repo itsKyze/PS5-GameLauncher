@@ -237,6 +237,9 @@
     btScan: "bt:scan",
     cacheSize: "cache:size",
     dataDir: "app:dataDir",
+    backupDefaultPath: "backup:defaultPath",
+    backupExport: "backup:export",
+    backupImport: "backup:import",
 
     fsList: "fs:list",
     fsPlaces: "fs:places",

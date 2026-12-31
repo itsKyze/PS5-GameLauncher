@@ -75,3 +75,31 @@ export function applyAppearance() {
   else delete root.dataset.designUi;
   setLightTheme(APPEARANCES.find((a) => a.value === id).light);
 }
+
+const REMOTE_THEMES_URL =
+  "https://raw.githubusercontent.com/itsKyze/PS5-GameLauncher/main/docs/themes.json";
+
+/**
+ * Fetch the remote theme catalog from GitHub with clean offline fallback
+ * to the built-in PS1-PS5 presets.
+ */
+export async function fetchThemeCatalog() {
+  try {
+    const res = await fetch(REMOTE_THEMES_URL, { cache: "no-cache" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && Array.isArray(data.themes) && data.themes.length) {
+      return { source: "remote", themes: data.themes };
+    }
+  } catch {
+    // Graceful offline fallback
+  }
+  return {
+    source: "builtin",
+    themes: APPEARANCES.map((a) => ({
+      id: a.value,
+      name: a.label,
+      builtin: true,
+    })),
+  };
+}

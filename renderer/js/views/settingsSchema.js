@@ -2430,6 +2430,96 @@ export function buildSchema(router) {
           ],
         },
         {
+          label: "Backup & Restore",
+          items: () => [
+            {
+              type: "action",
+              icon: "download",
+              label: "Export Full Backup (.zip)",
+              desc: "Saves settings, library, avatars, and artwork to a single .zip archive on your Desktop.",
+              run: async () => {
+                try {
+                  const res = await api.backupExport("", true);
+                  const mb = ((res && res.size) || 0) / (1024 * 1024);
+                  toast(`Backup saved (${mb.toFixed(1)} MB)`);
+                } catch (e) {
+                  toast(`Backup failed: ${e}`);
+                }
+              },
+            },
+            {
+              type: "action",
+              icon: "storage",
+              label: "Export Compact Backup (No Artwork)",
+              desc: "Lightweight .zip containing only settings, library entries, and avatars.",
+              run: async () => {
+                try {
+                  const res = await api.backupExport("", false);
+                  const kb = ((res && res.size) || 0) / 1024;
+                  toast(`Compact backup saved (${kb.toFixed(0)} KB)`);
+                } catch (e) {
+                  toast(`Backup failed: ${e}`);
+                }
+              },
+            },
+            {
+              type: "action",
+              icon: "restart",
+              label: "Check for Updates Now",
+              desc: "Checks GitHub Releases for a newer PS5 Game Launcher version immediately.",
+              run: async () => {
+                try {
+                  const st = await api.updateCheck();
+                  if (st && st.status === "available" && st.latest) {
+                    toast(`Update available: v${st.latest.version}`);
+                  } else if (st && st.status === "none") {
+                    toast("You’re on the latest version.");
+                  } else if (st && st.error) {
+                    toast(`Update check failed: ${st.error}`);
+                  }
+                } catch (e) {
+                  toast(`Update check failed: ${e}`);
+                }
+              },
+            },
+          ],
+        },
+        {
+          label: "Playtime Stats",
+          items: () => {
+            const list = (state.games || []).filter((g) => !g.hidden);
+            const totalMin = list.reduce(
+              (sum, g) => sum + (Number(g.playtime) || 0),
+              0
+            );
+            const hours = (totalMin / 60).toFixed(totalMin >= 600 ? 0 : 1);
+            const top = [...list].sort(
+              (a, b) => (Number(b.playtime) || 0) - (Number(a.playtime) || 0)
+            )[0];
+            const topLabel =
+              top && Number(top.playtime) > 0
+                ? `${top.name} (${(Number(top.playtime) / 60).toFixed(1)}h)`
+                : "No playtime recorded yet";
+            return [
+              {
+                type: "info",
+                label: "Games in Library",
+                value: String(list.length),
+              },
+              {
+                type: "info",
+                label: "Total Tracked Playtime",
+                value: `${hours} h`,
+              },
+              {
+                type: "info",
+                label: "Most Played",
+                value: topLabel,
+              },
+            ];
+          },
+        },
+        {
           label: "Debug",
           items: () => [
             onOff(

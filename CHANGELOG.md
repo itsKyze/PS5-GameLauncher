@@ -2,6 +2,17 @@
 
 All notable changes to **PS5 Game Launcher** are documented in this file.
 
+## [1.1.0] - 2026-12-31
+
+### Added
+- **Backup & Restore (`.zip`):** New Rust module (`src-tauri/src/backup.rs`) with `backup:defaultPath`, `backup:export`, and `backup:import` IPC commands to export/restore `settings.json`, `library.json`, `avatars/`, and optional `artwork/` in a single validated archive (with path-traversal protection).
+- **Playtime Stats:** Live summary in **Settings › System › Playtime Stats** showing total library games, total tracked playtime, and most-played game computed from real recorded data.
+- **Themes Catalog (`docs/themes.json`):** Remote GitHub JSON catalog loader (`fetchThemeCatalog()`) in `renderer/js/appearance.js` with clean offline fallback to built-in `PS1–PS5` designs.
+- **Quick Update Check:** One-click **Check for Updates Now** button under **Settings › System › Backup & Restore**, plus full **`1.1.0`** notes in **What’s New** (`renderer/js/patchnotes.js`).
+
+### Fixed
+- Added `try/catch` error handling and status reporting inside `startUninstall()` (`installer-app/ui/app.js`) so failed uninstalls never report false success.
+
 ## [1.0.1] - 2026-12-29
 
 ### Changed

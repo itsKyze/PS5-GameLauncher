@@ -236,18 +236,28 @@
     step = 3;
     installing = true;
     installLog.textContent = "";
+    installStatus.textContent = "Please wait while PS5 Game Launcher is removed...";
     render();
-    if (bridge && bridge.uninstall) {
-      await bridge.uninstall((p) => {
-        progressFill.style.width = `${p.percent}%`;
-        installPct.textContent = `${p.percent}%`;
-        installFile.textContent = p.message;
-        appendLog(p.log || p.message);
-      });
+    try {
+      if (bridge && bridge.uninstall) {
+        await bridge.uninstall((p) => {
+          progressFill.style.width = `${p.percent}%`;
+          installPct.textContent = `${p.percent}%`;
+          installFile.textContent = p.message;
+          appendLog(p.log || p.message);
+        });
+      }
+      installing = false;
+      installStatus.textContent = "Removal complete.";
+      step = 4;
+      render();
+    } catch (err) {
+      installStatus.textContent = `Uninstall failed: ${err}`;
+      appendLog(`[ERR] ${err}`);
+      installing = false;
+      btnCancel.disabled = false;
+      render();
     }
-    installing = false;
-    step = 4;
-    render();
   }
 
   btnNext.addEventListener("click", () => {
